@@ -1,0 +1,7 @@
+{
+  "name": "st-vault-server-plugin",
+  "version": "1.0.0",
+  "description": "Companion SillyTavern server plugin for st-vault cold storage.",
+  "type": "module",
+  "private": true
+}

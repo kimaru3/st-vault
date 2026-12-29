@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* SillyTavern 1.19.1 Simulated Native Theme Variables & Extension Drawer Styles */
+.st-sim-shell {
+  --SmartThemeBodyColor: #e6e8ef;
+  --SmartThemeEmColor: #d6a45b;
+  --SmartThemeBlurTintColor: #181b22;
+  --SmartThemeBorderColor: rgba(255, 255, 255, 0.12);
+  --SmartThemeQuoteColor: rgba(214, 164, 91, 0.22);
+  --SmartThemeShadowColor: rgba(0, 0, 0, 0.55);
+  background: #14171d;
+  color: #e6e8ef;
+}
+
+.st-sim-shell .extension_settings {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 0;
+}
+
+.st-sim-shell .inline-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  user-select: none;
+  font-size: 14px;
+  color: #e6e8ef;
+}
+
+.st-sim-shell .inline-drawer-header:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.st-sim-shell .inline-drawer-content {
+  padding: 4px 8px 10px;
+}
+
+.st-sim-shell .menu_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6e8ef;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.st-sim-shell .menu_button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Fallback icon rendering in simulator when SillyTavern's FontAwesome isn't loaded */
+.st-sim-shell .inline-drawer-icon.fa-circle-chevron-down {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+}
+
+.st-sim-shell .inline-drawer-icon.fa-circle-chevron-down::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.75px solid #cbd5e1;
+  border-bottom: 1.75px solid #cbd5e1;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.st-sim-shell .inline-drawer-icon.fa-circle-chevron-down.up {
+  transform: rotate(180deg);
+}
+
+.st-sim-shell .fa-box-archive {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  position: relative;
+}
+
+.st-sim-shell .fa-box-archive::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 2px;
+  right: 2px;
+  height: 1.5px;
+  background: currentColor;
+}

@@ -1,0 +1,11 @@
+{
+  "display_name": "ST Vault",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "frontend-extension/index.js",
+  "css": "frontend-extension/style.css",
+  "author": "st-vault",
+  "version": "1.0.0",
+  "homePage": "https://github.com/st-vault/st-vault"
+}
