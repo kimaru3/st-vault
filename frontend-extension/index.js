@@ -368,6 +368,7 @@ export function mountStVaultExtension(options = {}) {
   }
 
   async function openCardDetail(scope, item) {
+    saveCurrentListScroll();
     state.view = 'card-detail';
     state.detailLoading = true;
     state.detailError = '';
@@ -483,6 +484,7 @@ export function mountStVaultExtension(options = {}) {
           .filter((w) => w.defaultChecked && w.existsExternally)
           .map((w) => w.filename),
       );
+      saveCurrentListScroll();
       state.view = 'confirm-vault';
     } catch (err) {
       state.error = err?.message || '检查失败';
@@ -554,6 +556,7 @@ export function mountStVaultExtension(options = {}) {
             newFilename: c.suggestedFilename,
           };
         }
+        saveCurrentListScroll();
         state.view = 'resolve-conflict';
         state.submitting = false;
         renderModal();
@@ -1177,6 +1180,15 @@ export function mountStVaultExtension(options = {}) {
   }
 
   let shellRefs = null;
+  const listScrollTop = { external: 0, vaulted: 0 };
+  let pendingListScrollRestore = false;
+  let pendingListScrollReset = false;
+
+  function saveCurrentListScroll() {
+    if (shellRefs?.view === 'list' && shellRefs.bodyEl) {
+      listScrollTop[state.activeTab] = shellRefs.bodyEl.scrollTop;
+    }
+  }
 
   async function renderModal() {
     if (!modalBackdrop) return;
@@ -1259,8 +1271,12 @@ export function mountStVaultExtension(options = {}) {
           },
           on: {
             click: () => {
-              state.activeTab = 'external';
-              renderModal();
+              if (state.activeTab !== 'external') {
+                saveCurrentListScroll();
+                state.activeTab = 'external';
+                pendingListScrollRestore = true;
+                renderModal();
+              }
             },
           },
         });
@@ -1274,8 +1290,12 @@ export function mountStVaultExtension(options = {}) {
           },
           on: {
             click: () => {
-              state.activeTab = 'vaulted';
-              renderModal();
+              if (state.activeTab !== 'vaulted') {
+                saveCurrentListScroll();
+                state.activeTab = 'vaulted';
+                pendingListScrollRestore = true;
+                renderModal();
+              }
             },
           },
         });
@@ -1300,6 +1320,8 @@ export function mountStVaultExtension(options = {}) {
           on: {
             input: (e) => {
               state.searchQuery = e.target.value;
+              listScrollTop[state.activeTab] = 0;
+              pendingListScrollReset = true;
               renderModal();
             },
           },
@@ -1317,6 +1339,8 @@ export function mountStVaultExtension(options = {}) {
           on: {
             click: () => {
               state.searchQuery = '';
+              listScrollTop[state.activeTab] = 0;
+              pendingListScrollReset = true;
               if (searchInput) searchInput.value = '';
               renderModal();
               searchInput?.focus();
@@ -1387,8 +1411,10 @@ export function mountStVaultExtension(options = {}) {
       }
     }
 
-    // Update body
+    // Update body while preserving scroll position for list views
     const bodyEl = shellRefs.bodyEl;
+    const isListView = state.view === 'list';
+    const inPlaceScrollTop = !needsShellRebuild && isListView ? bodyEl.scrollTop : 0;
     bodyEl.innerHTML = '';
     if (state.error) {
       bodyEl.appendChild(createEl('div', { className: 'st-vault-error', text: state.error }));
@@ -1397,12 +1423,32 @@ export function mountStVaultExtension(options = {}) {
       bodyEl.appendChild(createEl('div', { className: 'st-vault-empty', text: '正在读取列表...' }));
     } else if (state.view === 'card-detail') {
       renderCardDetailBody(bodyEl, adapter);
+      if (needsShellRebuild) bodyEl.scrollTop = 0;
     } else if (state.view === 'confirm-vault') {
       renderConfirmVaultBody(bodyEl);
+      if (needsShellRebuild) bodyEl.scrollTop = 0;
     } else if (state.view === 'resolve-conflict') {
       renderConflictBody(bodyEl);
+      if (needsShellRebuild) bodyEl.scrollTop = 0;
     } else {
       renderListBody(bodyEl, adapter);
+      if (pendingListScrollReset) {
+        pendingListScrollReset = false;
+        pendingListScrollRestore = false;
+        bodyEl.scrollTop = 0;
+      } else if (needsShellRebuild || pendingListScrollRestore) {
+        pendingListScrollRestore = false;
+        const targetScroll = listScrollTop[state.activeTab] || 0;
+        bodyEl.scrollTop = targetScroll;
+        requestAnimationFrame(() => {
+          if (shellRefs?.view === 'list' && shellRefs.bodyEl === bodyEl) {
+            bodyEl.scrollTop = targetScroll;
+          }
+        });
+      } else {
+        bodyEl.scrollTop = inPlaceScrollTop;
+        listScrollTop[state.activeTab] = inPlaceScrollTop;
+      }
     }
 
     // Update footer
@@ -1599,6 +1645,10 @@ export function mountStVaultExtension(options = {}) {
   function openVaultModal() {
     closeVaultModal();
     shellRefs = null;
+    listScrollTop.external = 0;
+    listScrollTop.vaulted = 0;
+    pendingListScrollRestore = false;
+    pendingListScrollReset = false;
     state.view = 'list';
     state.error = '';
     state.detailError = '';
